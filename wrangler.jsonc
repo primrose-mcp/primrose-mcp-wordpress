@@ -1,0 +1,86 @@
+{
+  // ==========================================================================
+  // WordPress MCP Server - Wrangler Configuration
+  // ==========================================================================
+  //
+  // MULTI-TENANT ARCHITECTURE:
+  // This server supports multiple tenants. Credentials are passed via request
+  // headers, NOT stored as wrangler secrets. This allows a single deployment
+  // to serve multiple WordPress sites.
+  //
+  // Required Headers:
+  // - X-WordPress-Site-URL: The WordPress site URL (e.g., https://example.com)
+  // - X-WordPress-Username: WordPress username for authentication
+  // - X-WordPress-App-Password: WordPress application password
+  // ==========================================================================
+
+  "name": "primrose-mcp-wordpress",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // ==========================================================================
+  // Environment Variables (server-wide configuration, not per-tenant)
+  // ==========================================================================
+  "vars": {
+    "CHARACTER_LIMIT": "50000",
+    "DEFAULT_PAGE_SIZE": "20",
+    "MAX_PAGE_SIZE": "100"
+  },
+
+  // ==========================================================================
+  // Multi-Tenant Authentication (via Request Headers)
+  // ==========================================================================
+  //
+  // Tenant credentials are passed via HTTP headers on each request:
+  //
+  // Required:
+  //   X-WordPress-Site-URL: WordPress site URL
+  //   X-WordPress-Username: WordPress username
+  //   X-WordPress-App-Password: Application password
+  //
+  // Optional:
+  //   X-WordPress-API-Base: Override the default REST API base (default: /wp-json/wp/v2)
+
+  // ==========================================================================
+  // KV Namespace (uncomment for caching)
+  // ==========================================================================
+  // Create: npx wrangler kv namespace create "CACHE_KV"
+  //
+  // "kv_namespaces": [
+  //   {
+  //     "binding": "CACHE_KV",
+  //     "id": "<YOUR_KV_NAMESPACE_ID>"
+  //   }
+  // ],
+
+  // ==========================================================================
+  // Durable Objects (uncomment for stateful sessions)
+  // ==========================================================================
+  // "durable_objects": {
+  //   "bindings": [
+  //     {
+  //       "name": "MCP_SESSIONS",
+  //       "class_name": "McpSessionDO"
+  //     }
+  //   ]
+  // },
+  // "migrations": [
+  //   {
+  //     "tag": "v1",
+  //     "new_classes": ["McpSessionDO"]
+  //   }
+  // ],
+
+  // ==========================================================================
+  // Development
+  // ==========================================================================
+  "dev": {
+    "port": 8787,
+    "local_protocol": "http"
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}
